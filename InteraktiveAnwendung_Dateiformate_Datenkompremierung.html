@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Interaktive Lernumgebung zu Dateiformaten und Lauflängencodierung – direkt im Browser, ohne Anmeldung.">
+  <title>Dateiformate und Datenkomprimierung</title>
+  <style>
+    :root{--ink:#17243a;--muted:#64748a;--bg:#f3f6fc;--paper:#fff;--line:#e1e8f2;--navy:#122442;--blue:#466afa;--blue-tint:#ebefff;--mint:#1cab8a;--mint-tint:#e7f8f2;--amber:#eca94b;--red:#ce5262;--radius:23px;--shadow:0 12px 38px rgba(26,44,83,.075)}
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;color:var(--ink);background:radial-gradient(circle at 3% 16%,#dfeaff 0,transparent 28%),radial-gradient(circle at 99% 72%,#defaf3 0,transparent 24%),var(--bg);font:15px/1.52 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #537aff;outline-offset:3px}
+    button:disabled{cursor:not-allowed;opacity:.48}
+    [hidden]{display:none!important}
+    .container{width:min(1240px,calc(100% - 40px));margin:auto}
+    .topbar{height:77px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.02em}
+    .brand-symbol{width:34px;height:34px;display:grid;grid-template-columns:1fr 1fr;gap:3px;transform:rotate(-8deg)}
+    .brand-symbol b{border-radius:4px;background:#456efb}.brand-symbol b:nth-child(2){background:#1ec5aa}.brand-symbol b:nth-child(3){background:#f8b957}.brand-symbol b:nth-child(4){background:#8667ea}
+    .top-note{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:8px}
+    .online-dot{display:inline-block;width:8px;height:8px;background:var(--mint);border-radius:50%;box-shadow:0 0 0 4px #dff7ee}
+    .hero{background:linear-gradient(111deg,#112342 2%,#1a3561 58%,#23487b 100%);color:#fff;border-radius:27px;padding:34px 42px;min-height:262px;position:relative;overflow:hidden;box-shadow:0 20px 42px rgba(13,38,83,.17);display:flex;align-items:center;justify-content:space-between;gap:22px}
+    .hero::before{content:"";position:absolute;inset:0;opacity:.17;background-image:linear-gradient(0deg,transparent 24px,#90bbff 25px,transparent 26px),linear-gradient(90deg,transparent 24px,#90bbff 25px,transparent 26px);background-size:47px 47px;mask-image:linear-gradient(90deg,transparent 33%,#000 100%);pointer-events:none}
+    .hero::after{content:"";position:absolute;width:370px;height:370px;border:1px solid #ffffff24;border-radius:50%;right:80px;top:-65px;box-shadow:0 0 0 45px #ffffff0a,0 0 0 95px #ffffff07;pointer-events:none}
+    .hero-copy{position:relative;z-index:2;max-width:600px}
+    .kicker{font-size:11px;text-transform:uppercase;letter-spacing:.22em;font-weight:900;color:#79e8d4;display:flex;gap:9px;align-items:center}
+    .kicker::before{content:"";height:2px;width:23px;background:#79e8d4}
+    h1{margin:14px 0 12px;font-size:clamp(30px,3.7vw,49px);letter-spacing:-.046em;line-height:1.12;max-width:600px}
+    .hero p{margin:0;max-width:540px;color:#d3e2f8;font-size:15px}
+    .hero-graphic{position:relative;width:300px;height:178px;flex:none;z-index:1;filter:drop-shadow(0 12px 20px #0b183950)}
+    .hero-track{position:absolute;top:48%;left:10%;right:9%;height:6px;border-radius:100px;background:linear-gradient(90deg,#81a7ff,#70f3c9);transform:rotate(-13deg);opacity:.7}
+    .hero-card{position:absolute;min-width:100px;padding:13px 16px;background:#ffffffee;border:1px solid #ffffff;box-shadow:0 12px 26px #081b3d40;border-radius:16px;color:#203252;display:flex;gap:8px;align-items:center;font-size:13px;font-weight:900;animation:float 4s ease-in-out infinite}
+    .hero-card svg{width:22px;height:22px}.hero-card.one{left:2px;top:15px;transform:rotate(-11deg);animation-delay:-1s}.hero-card.two{right:0;top:52px;transform:rotate(9deg);animation-delay:-2s}.hero-card.three{left:64px;bottom:7px;transform:rotate(-5deg);animation-delay:-3s}
+    .hero-bubble{position:absolute;background:#dffcf0;border:2px solid #b9ffdf;border-radius:100px;padding:5px 12px;right:75px;bottom:0;color:#147459;font-weight:900;font-size:12px}
+    @keyframes float{0%,100%{translate:0 0}50%{translate:0 -9px}}
+    .hud{display:grid;grid-template-columns:1.1fr .55fr .55fr;gap:14px;margin-top:18px}
+    .hud-box{min-height:77px;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:var(--shadow);padding:14px 19px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .label{display:block;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.07em;text-transform:uppercase}
+    .hud-value{font-size:24px;font-weight:900;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums}
+    .hud-spark{height:43px;width:43px;border-radius:13px;background:#f0f3ff;color:#466afa;display:grid;place-items:center;font-size:22px;font-weight:900}
+    .hud-spark.mint{background:#e5f8f1;color:#168f70}.hud-spark.gold{background:#fff2db;color:#c08218}
+    .progress-main{height:9px;background:#e8edf8;border-radius:20px;overflow:hidden;margin-top:10px}.progress-main div{background:linear-gradient(90deg,#5377f8,#20bda5);height:100%;width:0;transition:width .5s ease;border-radius:20px}
+    .station-menu{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .station-switch{border:1.5px solid var(--line);background:#fff;border-radius:19px;padding:17px 20px;display:flex;align-items:center;gap:14px;text-align:left;color:var(--ink);transition:transform .2s,border-color .2s,box-shadow .2s}
+    .station-switch:hover{transform:translateY(-2px)}.station-switch.active{border-color:#688aff;background:linear-gradient(103deg,#fff,#eef3ff);box-shadow:0 8px 27px #446af514}
+    .station-num{width:47px;height:47px;flex:none;display:grid;place-items:center;border-radius:14px;background:#edf0ff;color:#4c69ea;font-size:21px;font-weight:950}
+    .station-switch[data-to="rle"] .station-num{background:#e2f8f0;color:#129b7d}
+    .switch-copy{display:flex;flex-direction:column;min-width:0}.switch-copy b{font-size:16px}.switch-copy small{color:var(--muted);margin-top:2px;font-size:12px}.switch-arrow{margin-left:auto;color:#8594a8;font-size:23px}
+    .area{margin:22px 0 18px;animation:rise .35s ease both}
+    @keyframes rise{from{opacity:.65;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .station-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:0 0 18px}
+    .eyebrow{color:#4267df;text-transform:uppercase;letter-spacing:.12em;font-weight:850;font-size:11px}
+    .station-head h2{font-size:clamp(22px,2.6vw,29px);letter-spacing:-.035em;line-height:1.22;margin:4px 0 4px}.station-head p{color:var(--muted);margin:0;font-size:14px}
+    .soft-button{border:1px solid #d7e2f4;border-radius:11px;color:#3a568a;font-weight:800;background:white;padding:9px 12px;font-size:12px}
+    .soft-button:hover{background:#f4f7ff}
+    .content-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:stretch}
+    .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;min-width:0}
+    .panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:5px}.panel-heading h3{font-size:17px;margin:0;letter-spacing:-.02em}
+    .muted{color:var(--muted)}.small{font-size:13px}.micro{font-size:11px}
+    .panel-intro{color:var(--muted);font-size:13px;margin:5px 0 17px}
+    .counter{font-weight:900;border-radius:100px;background:#f0f4fa;color:#55708f;font-size:12px;padding:5px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .file-deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-height:265px;align-content:start}
+    .file-card{min-height:106px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1.5px solid #e0e8f4;border-radius:15px;background:#fbfcff;padding:12px 5px;color:var(--ink);font-weight:900;font-size:13px;touch-action:manipulation;transition:transform .18s,border-color .18s,box-shadow .18s}
+    .file-card:hover{transform:translateY(-3px);border-color:#96adfb;box-shadow:0 10px 18px #1a3b8412}
+    .file-card.selected{outline:3px solid #6987fd;outline-offset:1px;background:#edf2ff}
+    .file-card.dragging{opacity:.4}.file-card:active{cursor:grabbing}
+    .file-symbol{position:relative;display:grid;place-items:center;height:43px;width:38px;border-radius:8px 11px 8px 8px;color:#fff;font-weight:900;letter-spacing:-.03em;font-size:10px;box-shadow:inset 0 -4px 0 #00000010}
+    .file-symbol:after{content:"";position:absolute;top:0;right:0;border-top:11px solid #ffffff8c;border-left:11px solid transparent}
+    .file-symbol.image{background:#5278f9}.file-symbol.audio{background:#a176e9}.file-symbol.document{background:#20a78d}.file-symbol.archive{background:#f3ad47}
+    .file-symbol i{font-style:normal;margin-top:8px}.file-title{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%;font-size:12px}
+    .file-deck-empty{grid-column:1/-1;min-height:235px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;color:#217d63}
+    .file-deck-empty .big{font-size:45px}
+    .bin-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .bin{min-height:148px;border:2px dashed #d6dfeb;background:#f8faff;border-radius:17px;padding:15px 12px 11px;text-align:center;transition:background .2s,border .2s,transform .2s;cursor:pointer}
+    .bin:hover,.bin.drag-hover{background:#edf3ff;border-color:#7297ff;transform:scale(1.015)}.bin.wrong{animation:shake .32s;background:#fff1f1;border-color:#e66f78}
+    @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+    .bin-icon{height:41px;width:41px;margin:0 auto 6px;border-radius:12px;display:grid;place-items:center;font-size:23px;background:#e6ecff}
+    .bin[data-kind="audio"] .bin-icon{background:#f0eaff}.bin[data-kind="document"] .bin-icon{background:#def8ef}.bin[data-kind="archive"] .bin-icon{background:#fff0d8}
+    .bin h4{margin:0;font-size:14px}.bin-sub{display:block;color:#8693a6;font-size:11px;margin:1px 0 7px}
+    .bin-content{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;min-height:20px}
+    .bin-chip{border:1px solid #cbdaf9;color:#36558c;border-radius:7px;background:white;font-size:11px;font-weight:800;padding:4px 6px}.bin-chip:hover{background:#e8eeff}
+    .feedback{margin-top:14px;border-radius:12px;padding:11px 13px;font-size:13px;color:#365377;background:#eef4ff;border:1px solid #dce7fb;min-height:44px;display:flex;gap:8px;align-items:center}
+    .feedback.good{background:#eafaf2;border-color:#c3ead6;color:#116647}.feedback.bad{background:#fff0ef;border-color:#f4c8c5;color:#a74443}
+    .footnote{font-size:11px;color:#74869a;margin-top:10px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:12px;padding:11px 17px;font-weight:900;font-size:13px;background:var(--blue);color:#fff;box-shadow:0 7px 16px #4769eb2b;transition:transform .15s,filter .15s;min-height:42px}
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.06)}.btn.secondary{background:#e9efff;color:#3d5ad6;box-shadow:none}.btn.mint{background:#168f76;box-shadow:0 7px 15px #168f7628}.btn.ghost{background:#f1f5fa;color:#385370;box-shadow:none}.btn.icon{padding:10px 12px}
+    .btn-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+    .case-panel{padding:25px 28px}.case-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.case-banner{background:linear-gradient(110deg,#edf3ff,#f7f9ff);border:1px solid #e2e9fa;border-radius:17px;padding:23px;display:flex;gap:18px;align-items:center;margin:17px 0}
+    .case-pictogram{width:73px;height:73px;flex:none;display:grid;place-items:center;background:white;border-radius:20px;font-size:38px;box-shadow:0 6px 24px #1c4a9210}.case-banner h3{margin:0 0 6px;font-size:19px}.case-banner p{margin:0;color:#526581;font-size:14px}
+    .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 2px}
+    .option{border:1.5px solid #dce6f3;border-radius:13px;background:#fff;text-align:left;min-height:57px;padding:14px;font-weight:800;color:#273d5b;transition:.16s}.option:hover:not(:disabled){border-color:#7a99f6;background:#f8faff}.option.correct{border-color:#5cc89f;background:#e9faf1;color:#11694e}.option.incorrect{border-color:#e6a5aa;background:#fff1f1;color:#a2454d}.option:disabled{opacity:.8;cursor:default}
+    .reason-title{font-size:13px;font-weight:900;color:#3d587f;margin-top:20px}
+    .case-done{text-align:center;padding:30px 18px 16px}.case-done .big{font-size:58px}.case-done h3{font-size:24px;margin:10px 0 7px}.case-done p{color:var(--muted)}
+    .segment{display:inline-flex;background:#edf2fa;padding:4px;border-radius:12px;gap:3px}.segment button{border:none;background:transparent;padding:7px 12px;border-radius:9px;color:#6c7f97;font-weight:900;font-size:12px}.segment button.active{background:white;box-shadow:0 3px 9px #203b6520;color:#334ee9}
+    .rle-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.65fr);gap:16px;align-items:stretch}
+    .rle-editor{margin-top:14px;display:flex;gap:10px}.rle-editor input{width:100%;background:#f8faff;border:1.5px solid #dae5f5;border-radius:12px;padding:12px 15px;letter-spacing:.07em;font-weight:850;color:#263c5d;min-width:0}
+    .pattern-bar{margin:14px 0 11px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}.pattern-bar .label{margin-right:3px}
+    .pattern-button{border:1px solid #e1e7f3;background:#f7f9ff;border-radius:100px;font-size:11px;color:#476080;font-weight:850;padding:6px 9px}.pattern-button:hover{border-color:#7d9afb;background:#ecf1ff}
+    .tile-palette{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:17px 0 6px}.tile-palette strong{font-size:12px;color:#728198;margin-right:5px}
+    .letter-button{height:37px;width:37px;border:none;border-radius:10px;font-weight:950;color:#233652;box-shadow:inset 0 -3px 0 #00000013;transition:transform .1s}.letter-button:hover{transform:translateY(-3px)}
+    .letter-A{background:#acc5ff}.letter-B{background:#c5adf4}.letter-C{background:#98e9d1}.letter-D{background:#ffd598}.letter-other{background:#cfd9e9}
+    .data-lane{min-height:77px;border-radius:15px;border:1px dashed #d7e0ed;background:repeating-linear-gradient(45deg,#f7f9fd,#f7f9fd 13px,#f1f5fb 13px,#f1f5fb 26px);display:flex;flex-wrap:wrap;align-content:center;gap:5px;padding:11px;margin:10px 0}
+    .data-tile{height:37px;min-width:31px;padding:0 5px;display:grid;place-items:center;border-radius:8px;font-size:13px;font-weight:950;color:#253b56;box-shadow:0 3px 0 #243c5015;user-select:none;transition:transform .25s,border .25s;cursor:grab;border:2px solid transparent;animation:pop .24s ease both}
+    .data-tile:hover{transform:translateY(-4px)}.data-tile.highlight{border-color:#375af4;transform:translateY(-5px) scale(1.1);box-shadow:0 7px 17px #3358df32}.data-tile.over{outline:2px dashed #385ff6}
+    .data-tile.dragging{opacity:.45}.data-tile:active{cursor:grabbing}
+    @keyframes pop{from{opacity:.4;scale:.8}to{opacity:1;scale:1}}
+    .machine{margin:15px 0;display:grid;grid-template-columns:1fr 88px 1fr;gap:8px;align-items:center}
+    .machine-belt{height:5px;background:repeating-linear-gradient(90deg,#c9d8fa 0 12px,#edf2fd 12px 20px);border-radius:9px;position:relative;overflow:hidden}
+    .machine-belt::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#5888ff,transparent);transform:translateX(-100%);animation:travel 1.8s linear infinite;opacity:.7}
+    @keyframes travel{to{transform:translateX(100%)}}
+    .machine-core{height:84px;width:84px;display:flex;align-items:center;justify-content:center;position:relative;border-radius:23px;background:linear-gradient(145deg,#375cf1,#648afb);box-shadow:0 9px 23px #345aee39;color:white}
+    .machine-core::after{content:"";position:absolute;inset:7px;border:1px solid #ffffff50;border-radius:17px}
+    .machine-core svg{width:38px;height:38px;position:relative;z-index:1}.machine-core.busy svg{animation:turn 1.8s linear infinite}
+    @keyframes turn{to{transform:rotate(360deg)}}
+    .output-lane{border-radius:15px;background:#eefaf5;border:1px solid #cfece0;min-height:77px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;padding:12px}
+    .run-chip{border:1px solid #b5e5d6;border-radius:11px;background:#fff;min-width:58px;padding:8px;text-align:center;animation:slideIn .36s cubic-bezier(.2,.8,.3,1.3) both;box-shadow:0 4px 8px #06462b0d}
+    @keyframes slideIn{from{opacity:0;transform:translateX(-14px) scale(.7)}to{opacity:1;transform:translateX(0) scale(1)}}
+    .run-chip strong{display:block;color:#196d55;font-size:16px;white-space:nowrap}.run-chip span{display:block;color:#728d83;font-size:10px}.output-hint{color:#708d83;font-size:12px;text-align:center}
+    .simulation-controls{margin:14px 0;display:flex;gap:9px;align-items:center;flex-wrap:wrap}.simulation-controls .btn{min-height:38px;padding:9px 13px}
+    .speed{margin-left:auto;font-size:12px;color:#7889a1;display:flex;align-items:center;gap:7px}.speed input{accent-color:#486ef9;width:80px}
+    .meter-wrap{background:#f6f9ff;border-radius:16px;border:1px solid #e3eafa;padding:15px 18px;margin:15px 0 10px}
+    .meter-item{margin:9px 0}.meter-top{display:flex;justify-content:space-between;font-size:12px;font-weight:850;margin-bottom:6px}.meter-top strong{font-variant-numeric:tabular-nums}
+    .meter-back{height:16px;background:#e8edf8;border-radius:30px;overflow:hidden}.meter-fill{height:100%;width:0;border-radius:30px;transition:width .65s cubic-bezier(.19,.9,.3,1)}
+    .meter-fill.original{background:linear-gradient(90deg,#7b96ff,#4b67f5)}.meter-fill.compressed{background:linear-gradient(90deg,#46d4bd,#199b7e)}
+    .savings{text-align:center;font-size:18px;font-weight:950;letter-spacing:-.03em;margin-top:12px}.savings.positive{color:#0c9572}.savings.negative{color:#b35456}.savings.neutral{color:#546780}
+    .encoded-text{color:#2e5f72;background:#e7f8f3;border-radius:9px;padding:4px 9px;font-weight:900;letter-spacing:.07em;overflow-wrap:anywhere}
+    .challenge-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+    .challenge{display:flex;gap:10px;align-items:center;padding:13px;border:1px solid #e4eaf2;border-radius:13px;background:#fafbfe}
+    .challenge-symbol{height:39px;width:39px;flex:none;display:grid;place-items:center;border-radius:12px;background:#edf1ff;font-size:20px}.challenge b{font-size:12.5px}.challenge p{font-size:11.5px;color:var(--muted);margin:2px 0 0}.challenge .check{margin-left:auto;font-size:18px;color:#b9c3d2;font-weight:900}
+    .challenge.done{background:#edfaf4;border-color:#bfead9}.challenge.done .check{color:#139e75}
+    .tip-card{margin-top:15px;padding:15px;border-radius:13px;background:#fff8e9;border:1px solid #f5e3b5;font-size:12px;color:#735b31}
+    .tip-card b{display:block;margin-bottom:4px;color:#76541e}
+    .reflection{margin-top:16px;border:1px solid #d9e7ff;background:linear-gradient(110deg,#fff,#f2f7ff);border-radius:var(--radius);padding:21px 24px}
+    .reflection h3{margin:0 0 8px;font-size:17px}.reflection p{font-size:13px;color:#60748e;margin:0 0 12px}.reflection .reflection-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .reflection label{font-size:12px;font-weight:850;color:#3a5680}.reflection textarea{display:block;margin-top:6px;width:100%;resize:vertical;min-height:63px;border:1px solid #cfddf4;background:white;color:#203853;padding:9px;border-radius:9px;font:inherit;font-size:12px}
+    .footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #dce5f1;color:#7a8da6;padding:23px 0 35px;margin-top:25px;font-size:11.5px}
+    .toast{position:fixed;z-index:50;bottom:22px;left:50%;transform:translate(-50%,120px);padding:12px 17px;color:#fff;background:#1b3458;border-radius:13px;font-weight:850;font-size:13px;box-shadow:0 12px 35px #152b4b4d;opacity:0;transition:opacity .28s,transform .28s;max-width:calc(100vw - 30px);text-align:center;pointer-events:none}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .confetti{position:fixed;width:9px;height:15px;z-index:60;pointer-events:none;animation:confetti 1050ms ease-out forwards}
+    @keyframes confetti{to{transform:translate(var(--dx),var(--dy)) rotate(var(--angle));opacity:0}}
+    @media(max-width:940px){.hero-graphic{width:220px;scale:.8;transform-origin:center right;margin-right:-24px}.rle-grid{grid-template-columns:1fr}.content-grid{grid-template-columns:1fr}.file-deck{grid-template-columns:repeat(4,minmax(0,1fr));min-height:130px}.station-head{align-items:center}}
+    @media(max-width:670px){.container{width:min(100% - 24px,1240px)}.topbar{height:64px}.top-note{font-size:11px}.hero{padding:27px 24px;min-height:230px}.hero-graphic{display:none}.hero p{font-size:13px}.hud{grid-template-columns:1fr 1fr}.hud-box{padding:13px}.hud-box:first-child{grid-column:1/-1}.hud-value{font-size:22px}.station-menu{gap:9px}.station-switch{padding:11px;gap:9px}.station-num{height:36px;width:36px;font-size:16px;border-radius:10px}.switch-copy b{font-size:12px}.switch-copy small{font-size:10px}.switch-arrow{display:none}.station-head{align-items:start}.station-head h2{font-size:22px}.station-head .soft-button{font-size:10px;padding:8px}.panel{padding:16px;border-radius:18px}.file-deck{grid-template-columns:repeat(3,minmax(0,1fr))}.file-card{min-height:99px}.bin{min-height:139px}.case-panel{padding:16px}.case-banner{padding:14px;gap:12px}.case-pictogram{width:53px;height:53px;font-size:29px}.case-banner h3{font-size:16px}.options{grid-template-columns:1fr}.machine{grid-template-columns:1fr 70px 1fr}.machine-core{height:70px;width:70px}.speed{margin-left:0}.reflection .reflection-fields{grid-template-columns:1fr}.footer{align-items:start;flex-direction:column}}
+    @media(max-width:370px){.file-deck{grid-template-columns:repeat(2,1fr)}.bin-grid{grid-template-columns:1fr}.station-num{display:none}.rle-editor{flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand"><span class="brand-symbol" aria-hidden="true"><b></b><b></b><b></b><b></b></span><span>INFORMATIK <span style="color:#8b9aaf;font-weight:600">/ Lernmission</span></span></div>
+      <div class="top-note"><span class="online-dot" aria-hidden="true"></span> Ohne Login · offline nutzbar</div>
+    </header>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <div class="kicker">Entdecken · Entscheiden · Experimentieren</div>
+        <h1 id="page-title">Dateiformate und<br>Datenkomprimierung</h1>
+        <p>Welche Dateiformate sind sinnvoll? Und wann lassen sich Daten wirklich verkleinern? Finde es in zwei interaktiven Stationen heraus.</p>
+      </div>
+      <div class="hero-graphic" aria-hidden="true">
+        <span class="hero-track"></span>
+        <div class="hero-card one"><svg viewBox="0 0 24 24" fill="none" stroke="#5279f6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1"/><path d="m4 17 6-6 4 4 3-3 3 4"/></svg> JPG</div>
+        <div class="hero-card two"><svg viewBox="0 0 24 24" fill="none" stroke="#a176e9" stroke-width="2.3" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> MP3</div>
+        <div class="hero-card three"><svg viewBox="0 0 24 24" fill="none" stroke="#1ea48c" stroke-width="2.3" stroke-linecap="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/></svg> ZIP</div>
+        <div class="hero-bubble">− 64 %</div>
+      </div>
+    </section>
+    <div class="hud" aria-label="Dein Fortschritt">
+      <div class="hud-box"><div style="flex:1"><span class="label">Dein Lernfortschritt</span><div style="margin-top:4px;font-weight:900"><span id="progress-number">0</span> / 16 Missionen geschafft</div><div class="progress-main" role="progressbar" aria-label="Gesamtfortschritt" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" id="overall-progress"><div id="progress-bar"></div></div></div><span class="hud-spark">↗</span></div>
+      <div class="hud-box"><div><span class="label">Punkte</span><div class="hud-value" id="score">0</div></div><span class="hud-spark gold">★</span></div>
+      <div class="hud-box"><div><span class="label">RLE-Rekord</span><div class="hud-value" id="best">–</div></div><span class="hud-spark mint">%</span></div>
+    </div>
+    <nav class="station-menu" aria-label="Lernstation auswählen">
+      <button class="station-switch active" data-to="formats" aria-current="page"><span class="station-num">01</span><span class="switch-copy"><b>Dateiformate</b><small>Sortieren & passende Formate wählen</small></span><span class="switch-arrow">↗</span></button>
+      <button class="station-switch" data-to="rle"><span class="station-num">02</span><span class="switch-copy"><b>Kompression</b><small>Muster bauen & Daten schrumpfen</small></span><span class="switch-arrow">↗</span></button>
+    </nav>
+    <main>
+      <section class="area" id="station-formats" aria-labelledby="formats-title">
+        <div class="station-head"><div><div class="eyebrow">Station 01 / Datei-Check</div><h2 id="formats-title">Wohin gehört welche Datei?</h2><p>Sortiere die Dateien. Danach entscheidest du in echten Alltagssituationen.</p></div><button id="reset-formats" class="soft-button" type="button">↻ Station zurücksetzen</button></div>
+        <div id="sorting-stage" class="content-grid">
+          <div class="panel">
+            <div class="panel-heading"><h3>📂 Dateien sortieren</h3><span class="counter" id="file-counter">0 / 8</span></div>
+            <p class="panel-intro">Ziehe die Dateien in eine Kategorie. Am Tablet kannst du eine Datei und danach eine Kategorie antippen.</p>
+            <div id="file-deck" class="file-deck" aria-label="Noch nicht einsortierte Dateien"></div>
+            <div class="footnote">Tipp: Die Dateiendung verrät, um welchen Dateityp es sich handelt.</div>
+          </div>
+          <div class="panel">
+            <div class="panel-heading"><h3>🗂️ Kategorien</h3><span class="counter">4 Ablagen</span></div>
+            <p class="panel-intro">Lege jede Datei in die passende Ablage.</p>
+            <div class="bin-grid" id="bins">
+              <div class="bin" data-kind="image" role="button" tabindex="0" aria-label="Ablage Bilder"><div class="bin-icon">🖼️</div><h4>Bilder</h4><span class="bin-sub">Fotos & Grafiken</span><div class="bin-content" id="bin-image"></div></div>
+              <div class="bin" data-kind="audio" role="button" tabindex="0" aria-label="Ablage Audio"><div class="bin-icon">🎧</div><h4>Audio</h4><span class="bin-sub">Musik & Ton</span><div class="bin-content" id="bin-audio"></div></div>
+              <div class="bin" data-kind="document" role="button" tabindex="0" aria-label="Ablage Dokumente"><div class="bin-icon">📄</div><h4>Dokumente</h4><span class="bin-sub">Texte & Seiten</span><div class="bin-content" id="bin-document"></div></div>
+              <div class="bin" data-kind="archive" role="button" tabindex="0" aria-label="Ablage Archive"><div class="bin-icon">📦</div><h4>Archive</h4><span class="bin-sub">Dateien bündeln</span><div class="bin-content" id="bin-archive"></div></div>
+            </div>
+            <div id="sort-feedback" class="feedback" role="status" aria-live="polite">💡 Wähle eine Datei und die passende Ablage.</div>
+          </div>
+        </div>
+        <div class="panel" id="sorting-next" hidden style="margin-top:15px;background:#f0fbf5;border-color:#b9e5d2"><div class="panel-heading"><div><h3>✓ Alle Dateien richtig zugeordnet!</h3><p class="panel-intro" style="margin:5px 0 0">Jetzt kommt es auf den richtigen Einsatz an.</p></div><button class="btn mint" id="open-cases">Weiter zu 5 Praxisfällen →</button></div></div>
+        <div class="panel case-panel" id="cases-stage" hidden>
+          <div class="case-top"><div><span class="eyebrow">Level 2 / Entscheidungslabor</span><h3 style="margin:5px 0 0;font-size:20px">Welche Datei passt zum Auftrag?</h3></div><span class="counter" id="case-counter">Fall 1 / 5</span></div>
+          <div id="case-content"></div>
+          <div id="case-feedback" class="feedback" role="status" aria-live="polite">Lies die Situation und triff eine Entscheidung.</div>
+          <div class="btn-row" style="margin-top:15px"><button id="case-next" class="btn" type="button" hidden>Nächsten Fall starten →</button><button id="back-sort" class="soft-button" type="button">← Zu den Dateikategorien</button></div>
+        </div>
+      </section>
+      <section class="area" id="station-rle" aria-labelledby="rle-title" hidden>
+        <div class="station-head"><div><div class="eyebrow">Station 02 / RLE-Experiment</div><h2 id="rle-title">Bau Muster. Starte die Maschine.</h2><p>Findest du eine Zeichenfolge, die wirklich kleiner wird?</p></div><button class="soft-button" id="reset-rle" type="button">↻ Herausforderungen zurücksetzen</button></div>
+        <div class="rle-grid">
+          <div class="panel">
+            <div class="panel-heading"><h3>🧪 Deine Versuchsanordnung</h3><span class="counter" id="sequence-counter">0 Zeichen</span></div>
+            <p class="panel-intro">Tippe eine Zeichenfolge ein oder baue sie mit den Farbsteinen. Gleiche Zeichen direkt hintereinander sind für RLE besonders interessant.</p>
+            <label for="sequence-input" class="label" style="margin-bottom:7px">Deine Zeichenfolge (A–Z, max. 48 Zeichen)</label>
+            <div class="rle-editor"><input id="sequence-input" type="text" maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false" value="AABBAABB" aria-label="Zeichenfolge für Lauflängencodierung"><button class="btn ghost" id="clear-sequence" type="button">Leeren</button></div>
+            <div class="tile-palette"><strong>Steine hinzufügen:</strong><button class="letter-button letter-A" data-letter="A" aria-label="Zeichen A hinzufügen">A</button><button class="letter-button letter-B" data-letter="B" aria-label="Zeichen B hinzufügen">B</button><button class="letter-button letter-C" data-letter="C" aria-label="Zeichen C hinzufügen">C</button><button class="letter-button letter-D" data-letter="D" aria-label="Zeichen D hinzufügen">D</button><button class="soft-button" id="remove-last" type="button" aria-label="Letztes Zeichen löschen">⌫</button></div>
+            <div class="pattern-bar"><span class="label">Schnell testen</span><button class="pattern-button" data-pattern="AAAAAAAAAAAA">Viele gleiche</button><button class="pattern-button" data-pattern="ABABABABABAB">Im Wechsel</button><button class="pattern-button" data-pattern="AAAABBBBCCCCDDD">Gemischte Gruppen</button><button class="pattern-button" data-pattern="AABCCDDDBBBBB">Eigenes Muster</button></div>
+            <div class="panel-heading" style="margin-top:17px"><span class="label">Eingang / einzelne Zeichen</span><span class="micro muted">Zum Entfernen tippen · zum Umstellen ziehen</span></div>
+            <div class="data-lane" id="input-tiles" aria-label="Zeichenbausteine"></div>
+            <div class="machine" aria-label="Kompressionsmaschine"><div class="machine-belt"></div><div class="machine-core" id="machine-core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.7 2.4 2.2 1.3 2.4-.7 2 3.5-1.7 1.8v2.6l1.7 1.8-2 3.5-2.4-.7-2.2 1.3L14 22h-4l-.7-2.4-2.2-1.3-2.4.7-2-3.5 1.7-1.8v-2.6L2.7 9.3l2-3.5 2.4.7 2.2-1.3z"/><circle cx="12" cy="12" r="3.3"/></svg></div><div class="machine-belt"></div></div>
+            <div class="panel-heading"><span class="label">Ausgang / codierte Gruppen</span><span class="counter" id="machine-status">Bereit</span></div>
+            <div class="output-lane" id="output-tiles"><span class="output-hint">Starte die Maschine, um das Muster zu codieren.</span></div>
+            <div class="simulation-controls"><button class="btn" id="auto-run">▶ Automatisch</button><button class="btn secondary" id="next-step">Schritt für Schritt →</button><button class="btn ghost icon" id="restart-machine" title="Animation zurücksetzen" aria-label="Animation zurücksetzen">↻</button><label class="speed">Tempo <input type="range" id="speed-range" min="1" max="5" value="3" aria-label="Animationstempo"></label></div>
+            <div class="feedback" id="rle-feedback" role="status" aria-live="polite">💡 Probiere aus, was mit langen und kurzen Zeichenfolgen passiert.</div>
+          </div>
+          <div class="panel">
+            <div class="panel-heading"><h3>📊 Was bringt die Kompression?</h3><span class="counter">RLE-Modell</span></div>
+            <p class="panel-intro">Die Balken zeigen, wie viele Zeichen vor und nach der Codierung gespeichert werden.</p>
+            <div class="meter-wrap"><div class="meter-item"><div class="meter-top"><span>Ursprünglich</span><strong id="size-before">0 Zeichen</strong></div><div class="meter-back"><div class="meter-fill original" id="bar-before"></div></div></div><div class="meter-item"><div class="meter-top"><span>Nach RLE</span><strong id="size-after">0 Zeichen</strong></div><div class="meter-back"><div class="meter-fill compressed" id="bar-after"></div></div></div><div class="savings neutral" id="savings">–</div></div>
+            <div class="feedback" style="display:block"><div style="font-weight:900;margin-bottom:6px">Ergebnis <span id="encoded-result" class="encoded-text">–</span></div><span class="small" id="rle-explanation">Ändere die Eingabe und beobachte die Größen.</span></div>
+            <div class="panel-heading" style="margin-top:23px"><h3>🎯 Drei Challenges</h3><span class="counter" id="challenge-counter">0 / 3</span></div>
+            <p class="panel-intro">Baue passende Muster und lasse die Maschine jeweils bis zum Ende laufen.</p>
+            <div class="challenge-list" id="challenges">
+              <div class="challenge" data-challenge="shrink"><span class="challenge-symbol">📉</span><div><b>Platzsparer</b><p>Mind. 12 Zeichen und 50 % Ersparnis</p></div><span class="check" aria-label="Noch offen">○</span></div>
+              <div class="challenge" data-challenge="expand"><span class="challenge-symbol">🧨</span><div><b>Die RLE-Falle</b><p>Mind. 8 Zeichen – Ergebnis wird größer</p></div><span class="check" aria-label="Noch offen">○</span></div>
+              <div class="challenge" data-challenge="groups"><span class="challenge-symbol">🧩</span><div><b>Muster-Profi</b><p>Mind. 3 Gruppen, 12 Zeichen und 30 % Ersparnis</p></div><span class="check" aria-label="Noch offen">○</span></div>
+            </div>
+            <div class="tip-card"><b>🔎 Wichtig zu wissen</b>Hier zählt jedes Zeichen als eine Speichereinheit, auch Ziffern wie „12“. Das ist ein vereinfachtes Modell. Reale Kompressionsverfahren sind komplexer und speichern Daten binär.</div>
+          </div>
+        </div>
+        <div class="reflection"><h3>💭 Kurz nachdenken</h3><p>Schreibe zu jeder Frage einen Gedanken auf. Die Antworten bleiben nur auf deinem Gerät und werden nicht versendet.</p><div class="reflection-fields"><label>Wann bringt RLE besonders viel?<textarea id="reflection-rle" placeholder="Meine Beobachtung …"></textarea></label><label>Warum ist nicht jedes Format für jeden Zweck geeignet?<textarea id="reflection-format" placeholder="Meine Erklärung …"></textarea></label></div></div>
+      </section>
+    </main>
+    <footer class="footer"><span>Interaktive Lernanwendung zu Dateiformaten und Lauflängencodierung</span><span>HTML · CSS · JavaScript · lokal im Browser</span></footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    'use strict';
+    const fileData=[
+      {id:'jpg',label:'urlaub.jpg',ext:'JPG',kind:'image',note:'JPEG ist ein typisches Bildformat für Fotos.'},
+      {id:'mp3',label:'song.mp3',ext:'MP3',kind:'audio',note:'MP3 speichert Audiodaten meist mit Qualitätsverlust.'},
+      {id:'pdf',label:'aufgabe.pdf',ext:'PDF',kind:'document',note:'PDF bewahrt das Seitenlayout von Dokumenten.'},
+      {id:'png',label:'symbol.png',ext:'PNG',kind:'image',note:'PNG eignet sich auch für Rastergrafiken mit Transparenz.'},
+      {id:'zip',label:'ordner.zip',ext:'ZIP',kind:'archive',note:'ZIP bündelt Dateien und kann sie verlustfrei komprimieren.'},
+      {id:'svg',label:'logo.svg',ext:'SVG',kind:'image',note:'SVG ist eine skalierbare Vektorgrafik.'},
+      {id:'flac',label:'musik.flac',ext:'FLAC',kind:'audio',note:'FLAC komprimiert Audiodaten verlustfrei.'},
+      {id:'txt',label:'notiz.txt',ext:'TXT',kind:'document',note:'TXT enthält reinen Text ohne aufwendige Formatierung.'}
+    ];
+    const cases=[
+      {emoji:'📷',name:'Fotogalerie fürs Web',prompt:'Du möchtest viele Fotos online stellen. Die Bilder sollen wenig Platz brauchen; kleine Qualitätsverluste sind okay.',options:['JPG','PNG','SVG','ZIP'],answer:'JPG',why:['Weil JPG Fotos häufig stark und verlustbehaftet komprimiert.','Weil JPG immer ohne Qualitätsverlust speichert.','Weil JPG aus einzelnen Vektorlinien besteht.'],whyAnswer:0,explain:'JPG ist für Fotos oft geeignet: Es verringert die Dateigröße durch verlustbehaftete Komprimierung.'},
+      {emoji:'📐',name:'Logo in jeder Größe',prompt:'Du gestaltest ein einfaches Logo aus Formen. Es soll auf einem Handy und auf einem großen Plakat gestochen scharf sein.',options:['JPG','SVG','MP3','ZIP'],answer:'SVG',why:['Weil SVG nur Audio speichern kann.','Weil SVG als Vektorgrafik ohne Pixelverlust skaliert werden kann.','Weil SVG immer eine größere Datei als JPG ist.'],whyAnswer:1,explain:'SVG beschreibt Formen und Linien mathematisch. Darum bleibt das Logo beim Vergrößern scharf.'},
+      {emoji:'🪄',name:'Bild mit transparentem Hintergrund',prompt:'Du brauchst eine Rastergrafik mit durchsichtigem Hintergrund für deine Präsentation.',options:['PNG','JPG','MP3','TXT'],answer:'PNG',why:['Weil PNG automatisch jedes Bild kleiner als JPG macht.','Weil PNG ein reines Audioformat ist.','Weil PNG Transparenz unterstützt und Bilddaten verlustfrei speichert.'],whyAnswer:2,explain:'PNG kann transparente Bereiche enthalten und speichert seine Bildinformationen verlustfrei.'},
+      {emoji:'🎼',name:'Musik platzsparend archivieren',prompt:'Eine Audioaufnahme soll vollständig erhalten bleiben, aber weniger Platz als unkomprimierte Audiodaten brauchen.',options:['MP3','FLAC','PDF','JPG'],answer:'FLAC',why:['Weil FLAC Audio verlustfrei komprimiert.','Weil FLAC den Klang bewusst stark verschlechtert.','Weil FLAC eine Datei mit Bildern ist.'],whyAnswer:0,explain:'FLAC komprimiert Audiodaten ohne Informationsverlust. MP3 ist dagegen meist verlustbehaftet.'},
+      {emoji:'📦',name:'Dateien gemeinsam versenden',prompt:'Du möchtest mehrere Dokumente in einer Datei bündeln, damit alles vollständig und unverändert ankommt.',options:['ZIP','JPG','MP3','SVG'],answer:'ZIP',why:['Weil ZIP Bilder grundsätzlich unscharf macht.','Weil ZIP Dateien bündelt und verlustfrei komprimieren kann.','Weil ZIP nur eine einzige Musikspur speichern kann.'],whyAnswer:1,explain:'ZIP kann mehrere Dateien zusammenfassen und deren Inhalte ohne Qualitätsverlust wiederherstellen.'}
+    ];
+    const el=id=>document.getElementById(id);
+    const KEY='dateilabor-lernmission-v1';
+    const safeLoad=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}};
+    const loaded=safeLoad();
+    let state={assigned:{},fileSolved:[],caseSolved:[],challengeSolved:[],best:0};
+    if(loaded && typeof loaded==='object'){
+      state.assigned=Object.fromEntries(Object.entries(loaded.assigned||{}).filter(([id,kind])=>fileData.some(f=>f.id===id&&f.kind===kind)));
+      state.fileSolved=(Array.isArray(loaded.fileSolved)?loaded.fileSolved:[]).filter(id=>fileData.some(f=>f.id===id));
+      state.caseSolved=(Array.isArray(loaded.caseSolved)?loaded.caseSolved:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<cases.length);
+      state.challengeSolved=(Array.isArray(loaded.challengeSolved)?loaded.challengeSolved:[]).filter(x=>['shrink','expand','groups'].includes(x));
+      state.best=Number.isFinite(loaded.best)?Math.min(100,Math.max(0,loaded.best)):0;
+    }
+    const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+    const formatScore=()=>state.fileSolved.length*10+state.caseSolved.length*25+state.challengeSolved.length*35;
+    const currentProgress=()=>Object.keys(state.assigned).length+state.caseSolved.length+state.challengeSolved.length;
+    function updateHud(){const total=currentProgress();el('progress-number').textContent=total;el('progress-bar').style.width=(100*total/16)+'%';el('overall-progress').setAttribute('aria-valuenow',total);el('score').textContent=formatScore();el('best').textContent=state.best?state.best.toFixed(0)+' %':'–';el('file-counter').textContent=Object.keys(state.assigned).length+' / 8';el('challenge-counter').textContent=state.challengeSolved.length+' / 3';}
+    let toastTimeout;
+    function toast(s){let t=el('toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>t.classList.remove('show'),2700)}
+    function burst(x,y){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<18;i++){let e=document.createElement('span');e.className='confetti';e.style.background=['#4f78fb','#35c4a6','#efb753','#aa8aef'][i%4];e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--dx',(Math.cos(i*2.399)* (55+Math.random()*90))+'px');e.style.setProperty('--dy',(Math.sin(i*2.399)* (65+Math.random()*100)+45)+'px');e.style.setProperty('--angle',(Math.random()*800)+'deg');document.body.append(e);setTimeout(()=>e.remove(),1100)}}
+    function partyAt(node){const r=node.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2)}
+    let currentStation='formats';
+    function setStation(which){currentStation=which;el('station-formats').hidden=which!=='formats';el('station-rle').hidden=which!=='rle';document.querySelectorAll('.station-switch').forEach(b=>{let active=b.dataset.to===which;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo({top:Math.min(170,window.scrollY),behavior:'smooth'})}
+    document.querySelectorAll('.station-switch').forEach(b=>b.addEventListener('click',()=>setStation(b.dataset.to)));
+    let selectedFile=null,draggedFile=null;
+    const sortFeedback=el('sort-feedback');
+    function setSortFeedback(msg,kind=''){sortFeedback.textContent=msg;sortFeedback.className='feedback'+(kind?' '+kind:'')}
+    function renderSorting(){const deck=el('file-deck');deck.replaceChildren();let rest=fileData.filter(f=>!state.assigned[f.id]);if(!rest.length){let d=document.createElement('div');d.className='file-deck-empty';d.innerHTML='<div class="big">🏆</div><b>Alles richtig sortiert!</b><span class="small">Der nächste Auftrag wartet.</span>';deck.append(d)}
+      for(const f of rest){let card=document.createElement('button');card.type='button';card.className='file-card'+(selectedFile===f.id?' selected':'');card.draggable=true;card.dataset.id=f.id;card.setAttribute('aria-pressed',selectedFile===f.id?'true':'false');card.setAttribute('aria-label',f.label+' auswählen oder in eine Ablage ziehen');let icon=document.createElement('span');icon.className='file-symbol '+f.kind;let ext=document.createElement('i');ext.textContent=f.ext;icon.append(ext);let name=document.createElement('span');name.className='file-title';name.textContent=f.label;card.append(icon,name);card.addEventListener('click',()=>{selectedFile=selectedFile===f.id?null:f.id;setSortFeedback(selectedFile?`${f.label} ausgewählt. Wähle jetzt die passende Ablage.`:'Wähle eine Datei und die passende Ablage.');renderSorting()});card.addEventListener('dragstart',e=>{draggedFile=f.id;e.dataTransfer.setData('text/plain',f.id);e.dataTransfer.effectAllowed='move';card.classList.add('dragging')});card.addEventListener('dragend',()=>{draggedFile=null;card.classList.remove('dragging');document.querySelectorAll('.bin').forEach(b=>b.classList.remove('drag-hover'))});deck.append(card)}
+      for(const kind of ['image','audio','document','archive']){const bin=el('bin-'+kind);bin.replaceChildren();for(const f of fileData.filter(f=>state.assigned[f.id]===kind)){let chip=document.createElement('button');chip.className='bin-chip';chip.textContent=f.ext+' ✓';chip.title=f.label+' zurück ins Sortierfeld';chip.setAttribute('aria-label',f.label+' aus der Kategorie entfernen');chip.addEventListener('click',e=>{e.stopPropagation();delete state.assigned[f.id];save();renderSorting();updateHud();setSortFeedback(f.label+' wieder im Sortierfeld.')});bin.append(chip)}}
+      el('sorting-next').hidden=Object.keys(state.assigned).length!==fileData.length;updateHud()}
+    function assign(id,kind,binNode){const f=fileData.find(f=>f.id===id);if(!f||state.assigned[id])return;selectedFile=null;if(f.kind!==kind){binNode.classList.add('wrong');setTimeout(()=>binNode.classList.remove('wrong'),400);setSortFeedback('Noch nicht! Überlege, welche Art von Inhalt diese Datei speichert.','bad');renderSorting();return}
+      state.assigned[id]=kind;const first=!state.fileSolved.includes(id);if(first)state.fileSolved.push(id);save();renderSorting();setSortFeedback('✓ '+f.note,'good');if(first)partyAt(binNode);if(Object.keys(state.assigned).length===8){toast('Alle Dateitypen sortiert! +80 Punkte möglich');partyAt(el('sorting-next'))}}
+    document.querySelectorAll('.bin').forEach(b=>{b.addEventListener('click',e=>{if(e.target.closest('.bin-chip'))return;if(selectedFile)assign(selectedFile,b.dataset.kind,b);else setSortFeedback('Wähle zuerst eine Datei aus dem Sortierfeld.')});b.addEventListener('keydown',e=>{if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();b.click()}});b.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';b.classList.add('drag-hover')});b.addEventListener('dragleave',e=>{if(!b.contains(e.relatedTarget))b.classList.remove('drag-hover')});b.addEventListener('drop',e=>{e.preventDefault();b.classList.remove('drag-hover');let id=e.dataTransfer.getData('text/plain')||draggedFile;assign(id,b.dataset.kind,b)})});
+    let caseIndex=0,casePhase='choose',casePicked='';
+    function showCases(){if(Object.keys(state.assigned).length<8){toast('Sortiere zuerst alle Dateien.');return}el('sorting-stage').hidden=true;el('sorting-next').hidden=true;el('cases-stage').hidden=false;caseIndex=cases.findIndex((_,i)=>!state.caseSolved.includes(i));if(caseIndex<0)caseIndex=cases.length;casePhase='choose';casePicked='';renderCase();el('cases-stage').scrollIntoView({behavior:'smooth',block:'start'})}
+    function showSorting(){el('sorting-stage').hidden=false;el('cases-stage').hidden=true;el('sorting-next').hidden=Object.keys(state.assigned).length!==8;renderSorting()}
+    el('open-cases').addEventListener('click',showCases);el('back-sort').addEventListener('click',showSorting);
+    function caseFeedback(msg,type=''){let n=el('case-feedback');n.className='feedback'+(type?' '+type:'');n.textContent=msg}
+    function renderCase(){const root=el('case-content');root.replaceChildren();el('case-next').hidden=true;el('case-counter').textContent=(caseIndex>=cases.length?'5 / 5':'Fall '+(caseIndex+1)+' / 5');if(caseIndex===cases.length){let done=document.createElement('div');done.className='case-done';done.innerHTML='<div class="big">🏅</div><h3>Du hast das Format-Labor abgeschlossen!</h3><p>Jetzt kannst du beobachten, wann ein Kompressionsverfahren tatsächlich Speicher spart.</p>';let go=document.createElement('button');go.className='btn mint';go.textContent='Zur Kompressionsmaschine →';go.addEventListener('click',()=>setStation('rle'));done.append(go);root.append(done);caseFeedback('Alle Praxisfälle erfolgreich gelöst.','good');return}
+      const c=cases[caseIndex];let banner=document.createElement('div');banner.className='case-banner';let pict=document.createElement('div');pict.className='case-pictogram';pict.textContent=c.emoji;let body=document.createElement('div');let title=document.createElement('h3');title.textContent=c.name;let p=document.createElement('p');p.textContent=c.prompt;body.append(title,pict?document.createTextNode(''):'',p);banner.append(pict,body);root.append(banner);
+      let sub=document.createElement('div');sub.className='reason-title';sub.textContent=casePhase==='reason'?'Richtiges Format: '+c.answer+' ✓  –  Warum ist das sinnvoll?':'Welches Format würdest du wählen?';root.append(sub);
+      let options=document.createElement('div');options.className='options';const choices=casePhase==='reason'?c.why:c.options;choices.forEach((value,i)=>{let button=document.createElement('button');button.type='button';button.className='option';button.textContent=value;button.addEventListener('click',()=>{if(casePhase==='reason'){if(i!==c.whyAnswer){button.classList.add('incorrect');caseFeedback('Denk noch einmal an den Einsatzzweck und die Eigenschaften des Formats.','bad');return}casePhase='done';if(!state.caseSolved.includes(caseIndex))state.caseSolved.push(caseIndex);save();updateHud();button.classList.add('correct');options.querySelectorAll('button').forEach(v=>v.disabled=true);caseFeedback('✓ '+c.explain+' +25 Punkte','good');partyAt(button);el('case-next').hidden=false;el('case-next').textContent=caseIndex===cases.length-1?'Auswertung ansehen →':'Nächsten Fall starten →'}else{if(value!==c.answer){button.classList.add('incorrect');caseFeedback('Das passt noch nicht optimal. Achte auf die Anforderungen im Auftrag.','bad');return}casePhase='reason';casePicked=value;caseFeedback('Das Format passt! Begründe jetzt deine Entscheidung.','good');renderCase()}});options.append(button)});root.append(options);if(casePhase==='reason')caseFeedback('Gut gewählt! Jetzt die passende Begründung auswählen.');else caseFeedback('Welche Lösung passt am besten zu dieser Situation?')}
+    el('case-next').addEventListener('click',()=>{caseIndex++;casePhase='choose';renderCase();el('cases-stage').scrollIntoView({behavior:'smooth',block:'start'})});
+    el('reset-formats').addEventListener('click',()=>{if(!confirm('Station 1 zurücksetzen? Die Dateizuordnung und die Praxisfälle beginnen von vorn.'))return;state.assigned={};state.fileSolved=[];state.caseSolved=[];selectedFile=null;save();showSorting();renderSorting();setSortFeedback('Wähle eine Datei und die passende Ablage.');updateHud()});
+    // RLE: Decimal length + character, including single-character runs (1A).
+    const input=el('sequence-input');
+    let seq='AABBAABB',steps=-1,runMode='idle',timer=null,draggedIndex=null;
+    const sanitize=s=>s.toUpperCase().replace(/[^A-Z]/g,'').slice(0,48);
+    const encode=string=>{const arr=[...string];let runs=[];for(let i=0;i<arr.length;i++){let ch=arr[i];if(runs.length&&runs[runs.length-1].char===ch)runs[runs.length-1].count++;else runs.push({char:ch,count:1,start:i})}return {runs,encoded:runs.map(r=>r.count+r.char).join('')}};
+    function stopTimer(){clearTimeout(timer);timer=null;runMode='idle';el('auto-run').textContent='▶ Automatisch';el('machine-core').classList.remove('busy')}
+    function setSequence(value){stopTimer();seq=sanitize(value);input.value=seq;steps=-1;renderRLE()}
+    input.addEventListener('input',()=>setSequence(input.value));
+    document.querySelectorAll('[data-letter]').forEach(b=>b.addEventListener('click',()=>setSequence(seq+b.dataset.letter)));
+    document.querySelectorAll('[data-pattern]').forEach(b=>b.addEventListener('click',()=>setSequence(b.dataset.pattern)));
+    el('remove-last').addEventListener('click',()=>setSequence(seq.slice(0,-1)));
+    el('clear-sequence').addEventListener('click',()=>{setSequence('');input.focus()});
+    function moveCharacter(from,to){if(from===null||to===null||from===to)return;const letters=[...seq];if(from<0||from>=letters.length||to<0||to>=letters.length)return;const one=letters.splice(from,1)[0];letters.splice(to,0,one);setSequence(letters.join(''))}
+    function renderRLE(){let {runs,encoded}=encode(seq);el('sequence-counter').textContent=seq.length+' Zeichen';let before=seq.length,after=encoded.length;el('size-before').textContent=before+' Zeichen';el('size-after').textContent=after+' Zeichen';let max=Math.max(before,after,1);el('bar-before').style.width=(100*before/max)+'%';el('bar-after').style.width=(100*after/max)+'%';let savings=before?100*(before-after)/before:0;let saving=el('savings');saving.className='savings '+(savings>0?'positive':savings<0?'negative':'neutral');saving.textContent=!before?'Leere Eingabe':savings>0?'↓ '+savings.toFixed(1).replace('.',',')+' % weniger Speicher':savings<0?'↑ '+(-savings).toFixed(1).replace('.',',')+' % mehr Speicher':'0 % Veränderung';el('encoded-result').textContent=encoded||'–';el('rle-explanation').textContent=!before?'Füge zuerst ein paar Zeichen hinzu.':savings>0?'Wiederholungen brauchen in diesem Modell weniger Zeichen.':savings<0?'Die zusätzlichen Ziffern machen diese Codierung größer.':'Hier ist die codierte Darstellung gleich lang wie das Original.';
+      const lane=el('input-tiles');lane.replaceChildren();if(!seq){let h=document.createElement('span');h.className='output-hint';h.textContent='Noch keine Zeichen. Nutze die bunten Steine oben.';lane.append(h)}
+      [...seq].forEach((char,i)=>{const tile=document.createElement('button');tile.type='button';tile.className='data-tile letter-'+(['A','B','C','D'].includes(char)?char:'other');tile.textContent=char;tile.draggable=true;tile.title='Antippen: entfernen · Ziehen: umstellen';tile.setAttribute('aria-label','Zeichen '+char+' an Position '+(i+1)+' entfernen');tile.dataset.pos=i;tile.addEventListener('click',()=>setSequence(seq.slice(0,i)+seq.slice(i+1)));tile.addEventListener('dragstart',e=>{draggedIndex=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move';tile.classList.add('dragging')});tile.addEventListener('dragover',e=>{e.preventDefault();tile.classList.add('over')});tile.addEventListener('dragleave',()=>tile.classList.remove('over'));tile.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();moveCharacter(draggedIndex,i);draggedIndex=null});tile.addEventListener('dragend',()=>{draggedIndex=null;tile.classList.remove('dragging');document.querySelectorAll('.data-tile').forEach(t=>t.classList.remove('over'))});let active=runs[steps]&&i>=runs[steps].start&&i<runs[steps].start+runs[steps].count;if(active)tile.classList.add('highlight');lane.append(tile)});
+      const output=el('output-tiles');output.replaceChildren();runs.slice(0,steps+1).forEach((r,i)=>{let chip=document.createElement('div');chip.className='run-chip';let strong=document.createElement('strong');strong.textContent=r.count+r.char;let sub=document.createElement('span');sub.textContent=r.count+' × '+r.char;chip.append(strong,sub);output.append(chip)});if(steps<0){let hint=document.createElement('span');hint.className='output-hint';hint.textContent='Starte die Maschine, um das Muster zu codieren.';output.append(hint)}
+      let status=el('machine-status');status.textContent=runMode==='finished'?'Fertig ✓':steps>=0?('Gruppe '+(steps+1)+' / '+runs.length):'Bereit';if(runMode==='finished'){el('rle-feedback').className='feedback good';el('rle-feedback').textContent='✓ '+runs.length+' Gruppe(n) verarbeitet. Ändere jetzt die Eingabe und vergleiche.'}else if(steps>=0){el('rle-feedback').className='feedback';el('rle-feedback').textContent='Die Maschine fasst gerade '+runs[steps].count+' aufeinanderfolgende '+runs[steps].char+' zu „'+runs[steps].count+runs[steps].char+'“ zusammen.'}else{el('rle-feedback').className='feedback';el('rle-feedback').textContent='💡 Jede Gruppe wird als Anzahl + Zeichen gespeichert, z. B. AAAAA → 5A.'}
+      updateHud();renderChallenges()}
+    function renderChallenges(){document.querySelectorAll('.challenge').forEach(card=>{let done=state.challengeSolved.includes(card.dataset.challenge);card.classList.toggle('done',done);let v=card.querySelector('.check');v.textContent=done?'✓':'○';v.setAttribute('aria-label',done?'Erledigt':'Noch offen')})}
+    function completeRLE(){runMode='finished';clearTimeout(timer);timer=null;el('machine-core').classList.remove('busy');el('auto-run').textContent='↻ Noch einmal';let {runs,encoded}=encode(seq);let before=seq.length,after=encoded.length;let saving=100*(before-after)/before;if(Number.isFinite(saving)&&saving>state.best)state.best=saving;const wins=[];if(before>=12&&saving>=50)wins.push('shrink');if(before>=8&&after>before)wins.push('expand');if(before>=12&&runs.length>=3&&saving>=30)wins.push('groups');let first=wins.filter(id=>!state.challengeSolved.includes(id));state.challengeSolved.push(...first);save();renderRLE();if(first.length){toast('Challenge geschafft! +'+(35*first.length)+' Punkte');partyAt(el('challenges'))}else if(state.challengeSolved.length===3){toast('Alle drei Challenges geschafft!')}
+      updateHud()}
+    function nextStep(){const {runs}=encode(seq);if(!runs.length){toast('Füge zuerst mindestens ein Zeichen hinzu.');return}if(runMode==='finished'){stopTimer();steps=-1}
+      if(steps<runs.length-1){steps++;renderRLE();if(steps===runs.length-1)completeRLE()}else completeRLE()}
+    function autoTick(){if(runMode!=='auto')return;nextStep();if(runMode==='finished')return;let val=Number(el('speed-range').value);timer=setTimeout(autoTick,1500-val*230)}
+    el('auto-run').addEventListener('click',()=>{if(runMode==='auto'){stopTimer();el('auto-run').textContent='▶ Fortsetzen';return}if(!seq){toast('Gib zuerst eine Zeichenfolge ein.');return}if(runMode==='finished'){steps=-1;runMode='idle';renderRLE()}runMode='auto';el('auto-run').textContent='⏸ Pause';el('machine-core').classList.add('busy');autoTick()});
+    el('next-step').addEventListener('click',()=>{if(runMode==='auto')stopTimer();nextStep()});
+    el('restart-machine').addEventListener('click',()=>{stopTimer();steps=-1;renderRLE()});
+    el('reset-rle').addEventListener('click',()=>{if(!confirm('RLE-Challenges und deinen RLE-Rekord zurücksetzen?'))return;state.challengeSolved=[];state.best=0;save();setSequence('AABBAABB');updateHud()});
+    // Reflections stay local to this browser and never go to a server.
+    for(const id of ['reflection-rle','reflection-format']){let area=el(id);try{area.value=localStorage.getItem('dateilabor-'+id)||''}catch{}area.addEventListener('input',()=>{try{localStorage.setItem('dateilabor-'+id,area.value.slice(0,2000))}catch{}})}
+    renderSorting();renderRLE();updateHud();
+  </script>
+</body>
+</html>
